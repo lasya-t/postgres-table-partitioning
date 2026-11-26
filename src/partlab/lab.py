@@ -82,6 +82,16 @@ def compare_queries(con) -> list[dict]:
         for tbl in ("events_plain", "events_part"):
             r = timed(con, q.format(t=tbl))
             rows.append({"query": name, "table": tbl, **{k: v for k, v in r.items() if k != "plan"}})
+    # fair baseline: the plain table with its own index on the time column
+    con.execute("CREATE INDEX plain_created_at ON events_plain (created_at)")
+    con.execute("ANALYZE events_plain")
+    try:
+        r = timed(con, QUERIES["one month, aggregate"].format(t="events_plain"))
+        rows.append({"query": "one month, aggregate", "table": "plain+created_at index",
+                     **{k: v for k, v in r.items() if k != "plan"},
+                     "index_mb": size_mb(con, "plain_created_at")})
+    finally:
+        con.execute("DROP INDEX plain_created_at")
     return rows
 
 

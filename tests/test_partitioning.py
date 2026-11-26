@@ -43,6 +43,7 @@ def test_month_filter_prunes_but_wrapped_filter_does_not(con):
     assert res[("one month, aggregate", "events_part")]["partitions_scanned"] == 1
     assert res[("one month, wrapped in date_trunc", "events_part")]["partitions_scanned"] == 25
     assert res[("one month, aggregate", "events_part")]["buffers"] < res[("one month, aggregate", "events_plain")]["buffers"]
+    assert ("one month, aggregate", "plain+created_at index") in res
 
 
 def test_generic_plan_prunes_at_runtime(con):
